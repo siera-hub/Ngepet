@@ -58,5 +58,9 @@ drop policy if exists "own budgets" on public.budgets;
 create policy "own budgets" on public.budgets for all
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
+-- Izinkan pengguna yang sudah login mengakses tabel (dibatasi oleh aturan di atas)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.wallets, public.categories, public.transactions, public.budgets to authenticated;
+
 -- Muat ulang cache API supaya tabel baru langsung terbaca
 notify pgrst, 'reload schema';
