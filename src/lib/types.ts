@@ -4,6 +4,8 @@ export interface Wallet {
   id: string;
   name: string;
   initial_balance: number;
+  bank?: string | null;
+  card_last4?: string | null;
 }
 export interface Category {
   id: string;

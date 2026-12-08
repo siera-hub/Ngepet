@@ -5,6 +5,8 @@ create table if not exists public.wallets (
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
   name text not null,
   initial_balance numeric(16,2) not null default 0,
+  bank text,
+  card_last4 text check (card_last4 ~ '^[0-9]{4}$'),
   created_at timestamptz not null default now()
 );
 

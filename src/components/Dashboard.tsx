@@ -4,12 +4,14 @@ import { Bar, BarChart, Cell, Legend, Pie, PieChart, ResponsiveContainer, Toolti
 import { formatRp, monthKey, monthLabel, shiftMonth } from "@/lib/format";
 import { isAdjustment, walletBalances, type Data } from "@/lib/useData";
 import { Card, MonthPicker, Progress } from "./ui";
+import BankCard from "./BankCard";
+import type { Wallet } from "@/lib/types";
 
 const COLORS = ["#10b981", "#0ea5e9", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#14b8a6", "#f97316", "#64748b", "#84cc16"];
 const short = (n: number) =>
   n >= 1e9 ? `${+(n / 1e9).toFixed(1)}M` : n >= 1e6 ? `${+(n / 1e6).toFixed(1)}jt` : n >= 1e3 ? `${+(n / 1e3).toFixed(0)}rb` : String(n);
 
-export default function Dashboard({ data, month, setMonth }: { data: Data; month: string; setMonth: (m: string) => void }) {
+export default function Dashboard({ data, month, setMonth, onWallet }: { data: Data; month: string; setMonth: (m: string) => void; onWallet: (w?: Wallet) => void }) {
   const stats = useMemo(() => {
     const real = data.transactions.filter((t) => !isAdjustment(t));
     const inMonth = real.filter((t) => monthKey(t.date) === month);
@@ -41,17 +43,20 @@ export default function Dashboard({ data, month, setMonth }: { data: Data; month
 
   return (
     <div className="space-y-4">
-      <Card className="bg-gradient-to-br from-emerald-600 to-emerald-700 text-white ring-0">
-        <p className="text-sm opacity-80">Total saldo</p>
-        <p className="text-3xl font-bold tracking-tight">{formatRp(stats.total)}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
+      <section>
+        <div className="mb-2 flex items-end justify-between">
+          <div>
+            <p className="text-sm text-slate-500">Total saldo</p>
+            <p className="text-3xl font-bold tracking-tight">{formatRp(stats.total)}</p>
+          </div>
+          <button className="btn-ghost text-sm text-emerald-700" onClick={() => onWallet()}>+ Kartu</button>
+        </div>
+        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           {data.wallets.map((w) => (
-            <span key={w.id} className="rounded-full bg-white/15 px-3 py-1 text-xs">
-              {w.name}: <b>{formatRp(stats.bal.get(w.id) ?? 0)}</b>
-            </span>
+            <BankCard key={w.id} wallet={w} balance={stats.bal.get(w.id) ?? 0} onClick={() => onWallet(w)} />
           ))}
         </div>
-      </Card>
+      </section>
 
       <div className="flex justify-center"><MonthPicker value={month} onChange={setMonth} /></div>
 

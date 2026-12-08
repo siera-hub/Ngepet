@@ -24,7 +24,7 @@ export function useData(userId: string) {
   const reload = useCallback(async () => {
     const sb = getSupabase();
     const [w, c, t, b] = await Promise.all([
-      sb.from("wallets").select("id,name,initial_balance").order("created_at"),
+      sb.from("wallets").select("*").order("created_at"),
       sb.from("categories").select("id,name,type").order("created_at"),
       sb
         .from("transactions")
@@ -44,7 +44,7 @@ export function useData(userId: string) {
     // Pengguna baru: buat dompet dan kategori awal
     if (wallets.length === 0 && categories.length === 0) {
       const [nw, nc] = await Promise.all([
-        sb.from("wallets").insert([{ name: "Tunai", initial_balance: 0 }]).select("id,name,initial_balance"),
+        sb.from("wallets").insert([{ name: "Tunai", initial_balance: 0 }]).select("*"),
         sb.from("categories").insert(DEFAULT_CATEGORIES).select("id,name,type"),
       ]);
       wallets = ((nw.data ?? []) as Wallet[]).map(num);

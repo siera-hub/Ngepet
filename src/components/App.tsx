@@ -12,6 +12,10 @@ import Budgets from "./Budgets";
 import Settings from "./Settings";
 import TxForm from "./TxForm";
 import ImportModal from "./ImportModal";
+import WalletForm from "./WalletForm";
+import AdjustBalance from "./AdjustBalance";
+import { walletBalances } from "@/lib/useData";
+import type { Wallet } from "@/lib/types";
 
 type Tab = "home" | "tx" | "budget" | "settings";
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -55,6 +59,8 @@ function Main({ userId, email }: { userId: string; email: string }) {
   const [month, setMonth] = useState(currentMonth());
   const [form, setForm] = useState<{ tx?: Transaction } | null>(null);
   const [importing, setImporting] = useState(false);
+  const [walletForm, setWalletForm] = useState<{ wallet?: Wallet } | null>(null);
+  const [adjust, setAdjust] = useState<Wallet | null>(null);
 
   if (error) return <div className="p-6 text-rose-600">Gagal memuat data: {error}</div>;
   if (!data) return <Loading />;
@@ -76,10 +82,10 @@ function Main({ userId, email }: { userId: string; email: string }) {
       </header>
 
       <main className="mx-auto max-w-5xl p-4">
-        {tab === "home" && <Dashboard data={data} month={month} setMonth={setMonth} />}
+        {tab === "home" && <Dashboard data={data} month={month} setMonth={setMonth} onWallet={(wallet) => setWalletForm({ wallet })} />}
         {tab === "tx" && <Transactions data={data} month={month} setMonth={setMonth} onEdit={(tx) => setForm({ tx })} onImport={() => setImporting(true)} />}
         {tab === "budget" && <Budgets data={data} month={month} setMonth={setMonth} reload={reload} />}
-        {tab === "settings" && <Settings data={data} reload={reload} email={email} />}
+        {tab === "settings" && <Settings data={data} reload={reload} email={email} onWallet={(wallet) => setWalletForm({ wallet })} />}
       </main>
 
       <button
@@ -99,6 +105,16 @@ function Main({ userId, email }: { userId: string; email: string }) {
         ))}
       </nav>
 
+      {walletForm && (
+        <WalletForm
+          wallet={walletForm.wallet}
+          balance={walletForm.wallet ? walletBalances(data).get(walletForm.wallet.id) ?? 0 : undefined}
+          onClose={() => setWalletForm(null)}
+          onSaved={reload}
+          onAdjust={() => { setAdjust(walletForm.wallet!); setWalletForm(null); }}
+        />
+      )}
+      {adjust && <AdjustBalance wallet={adjust} current={walletBalances(data).get(adjust.id) ?? 0} onClose={() => setAdjust(null)} onSaved={reload} />}
       {importing && <ImportModal data={data} onClose={() => setImporting(false)} onSaved={reload} />}
       {form && <TxForm data={data} tx={form.tx} onClose={() => setForm(null)} onSaved={reload} />}
     </div>
