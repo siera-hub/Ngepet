@@ -68,6 +68,10 @@ export function useData(userId: string) {
   return { data, error, reload };
 }
 
+export const ADJUST_NOTE = "Penyesuaian saldo";
+export const isAdjustment = (t: { category_id: string | null; note: string | null; type: string }) =>
+  t.type !== "transfer" && !t.category_id && t.note === ADJUST_NOTE;
+
 export function walletBalances(d: Data) {
   const bal = new Map<string, number>();
   for (const w of d.wallets) bal.set(w.id, w.initial_balance);
@@ -81,4 +85,19 @@ export function walletBalances(d: Data) {
     }
   }
   return bal;
+}
+
+/** Buat transaksi penyesuaian supaya saldo dompet sama dengan angka sebenarnya. */
+export function adjustmentRow(walletId: string, current: number, target: number, date: string) {
+  const diff = Math.round((target - current) * 100) / 100;
+  if (!diff) return null;
+  return {
+    type: diff > 0 ? "income" : "expense",
+    amount: Math.abs(diff),
+    date,
+    note: ADJUST_NOTE,
+    wallet_id: walletId,
+    to_wallet_id: null,
+    category_id: null,
+  };
 }

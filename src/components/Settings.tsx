@@ -4,6 +4,8 @@ import { getSupabase } from "@/lib/supabase";
 import { formatInput, formatRp, parseAmount } from "@/lib/format";
 import { walletBalances, type Data } from "@/lib/useData";
 import { Card } from "./ui";
+import AdjustBalance from "./AdjustBalance";
+import type { Wallet } from "@/lib/types";
 
 export default function Settings({ data, reload, email }: { data: Data; reload: () => void; email: string }) {
   const sb = getSupabase();
@@ -13,6 +15,7 @@ export default function Settings({ data, reload, email }: { data: Data; reload: 
   const [cName, setCName] = useState("");
   const [cType, setCType] = useState<"expense" | "income">("expense");
   const [err, setErr] = useState<string | null>(null);
+  const [adjust, setAdjust] = useState<Wallet | null>(null);
 
   const run = async (p: PromiseLike<{ error: { message: string } | null }>) => {
     const { error } = await p;
@@ -60,6 +63,7 @@ export default function Settings({ data, reload, email }: { data: Data; reload: 
 
   return (
     <div className="space-y-4">
+      {adjust && <AdjustBalance wallet={adjust} current={bal.get(adjust.id) ?? 0} onClose={() => setAdjust(null)} onSaved={reload} />}
       {err && <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{err}</p>}
       <Card>
         <h3 className="mb-3 font-semibold">Dompet & rekening</h3>
@@ -70,6 +74,7 @@ export default function Settings({ data, reload, email }: { data: Data; reload: 
                 <span className="font-medium">{w.name}</span>
                 <span className="block text-xs text-slate-500">Saldo {formatRp(bal.get(w.id) ?? 0)} · awal {formatRp(w.initial_balance)}</span>
               </span>
+              <button className="btn-ghost text-sm text-emerald-700" onClick={() => setAdjust(w)}>Sesuaikan</button>
               <button className="btn-ghost text-sm" onClick={() => renameWallet(w.id, w.name)}>Ubah</button>
               <button className="btn-ghost text-sm text-rose-600" onClick={() => deleteWallet(w.id, w.name)}>Hapus</button>
             </li>

@@ -1,11 +1,11 @@
 "use client";
 import { useMemo, useState } from "react";
 import { formatDate, formatRp, monthKey } from "@/lib/format";
-import type { Data } from "@/lib/useData";
+import { isAdjustment, type Data } from "@/lib/useData";
 import type { Transaction } from "@/lib/types";
 import { Card, MonthPicker } from "./ui";
 
-export default function Transactions({ data, month, setMonth, onEdit }: { data: Data; month: string; setMonth: (m: string) => void; onEdit: (t: Transaction) => void }) {
+export default function Transactions({ data, month, setMonth, onEdit, onImport }: { data: Data; month: string; setMonth: (m: string) => void; onEdit: (t: Transaction) => void; onImport: () => void }) {
   const [q, setQ] = useState("");
   const [walletFilter, setWalletFilter] = useState("");
   const catName = (id: string | null) => data.categories.find((c) => c.id === id)?.name ?? "Tanpa kategori";
@@ -28,7 +28,10 @@ export default function Transactions({ data, month, setMonth, onEdit }: { data: 
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <MonthPicker value={month} onChange={setMonth} />
+        <div className="flex items-center justify-between gap-2">
+          <MonthPicker value={month} onChange={setMonth} />
+          <button className="btn-secondary text-sm whitespace-nowrap" onClick={onImport}>⬆ Impor mutasi</button>
+        </div>
         <div className="flex gap-2">
           <input className="input min-w-0 flex-1 sm:w-48" placeholder="Cari..." value={q} onChange={(e) => setQ(e.target.value)} />
           <select className="input w-32 shrink-0" value={walletFilter} onChange={(e) => setWalletFilter(e.target.value)}>
@@ -41,7 +44,7 @@ export default function Transactions({ data, month, setMonth, onEdit }: { data: 
       {groups.length === 0 && <Card><p className="py-10 text-center text-sm text-slate-400">Belum ada transaksi. Tekan tombol + untuk menambah.</p></Card>}
 
       {groups.map(([date, txs]) => {
-        const net = txs.reduce((s, t) => s + (t.type === "income" ? t.amount : t.type === "expense" ? -t.amount : 0), 0);
+        const net = txs.filter((t) => !isAdjustment(t)).reduce((s, t) => s + (t.type === "income" ? t.amount : t.type === "expense" ? -t.amount : 0), 0);
         return (
           <Card key={date} className="p-0">
             <div className="flex justify-between border-b border-slate-100 px-4 py-2 text-sm text-slate-500">
@@ -56,10 +59,10 @@ export default function Transactions({ data, month, setMonth, onEdit }: { data: 
                       {t.type === "income" ? "↓" : t.type === "expense" ? "↑" : "⇄"}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{t.type === "transfer" ? "Transfer" : catName(t.category_id)}</span>
+                      <span className="block truncate font-medium">{t.type === "transfer" ? "Transfer" : isAdjustment(t) ? "Penyesuaian saldo" : catName(t.category_id)}</span>
                       <span className="block truncate text-xs text-slate-500">
                         {t.type === "transfer" ? `${walletName(t.wallet_id)} → ${walletName(t.to_wallet_id)}` : walletName(t.wallet_id)}
-                        {t.note ? ` · ${t.note}` : ""}
+                        {t.note && !isAdjustment(t) ? ` · ${t.note}` : ""}
                       </span>
                     </span>
                     <span className={`font-semibold ${t.type === "income" ? "text-emerald-600" : t.type === "expense" ? "text-rose-600" : "text-sky-700"}`}>

@@ -10,7 +10,7 @@ export default function Budgets({ data, month, setMonth, reload }: { data: Data;
   const [val, setVal] = useState("");
   const spent = new Map<string, number>();
   for (const t of data.transactions)
-    if (t.type === "expense" && monthKey(t.date) === month && t.category_id) spent.set(t.category_id, (spent.get(t.category_id) ?? 0) + t.amount);
+    if (t.type === "expense" && t.category_id && monthKey(t.date) === month && t.category_id) spent.set(t.category_id, (spent.get(t.category_id) ?? 0) + t.amount);
 
   const cats = data.categories.filter((c) => c.type === "expense");
   const totalBudget = data.budgets.reduce((s, b) => s + b.amount, 0);

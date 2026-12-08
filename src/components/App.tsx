@@ -11,6 +11,7 @@ import Transactions from "./Transactions";
 import Budgets from "./Budgets";
 import Settings from "./Settings";
 import TxForm from "./TxForm";
+import ImportModal from "./ImportModal";
 
 type Tab = "home" | "tx" | "budget" | "settings";
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -53,6 +54,7 @@ function Main({ userId, email }: { userId: string; email: string }) {
   const [tab, setTab] = useState<Tab>("home");
   const [month, setMonth] = useState(currentMonth());
   const [form, setForm] = useState<{ tx?: Transaction } | null>(null);
+  const [importing, setImporting] = useState(false);
 
   if (error) return <div className="p-6 text-rose-600">Gagal memuat data: {error}</div>;
   if (!data) return <Loading />;
@@ -75,7 +77,7 @@ function Main({ userId, email }: { userId: string; email: string }) {
 
       <main className="mx-auto max-w-5xl p-4">
         {tab === "home" && <Dashboard data={data} month={month} setMonth={setMonth} />}
-        {tab === "tx" && <Transactions data={data} month={month} setMonth={setMonth} onEdit={(tx) => setForm({ tx })} />}
+        {tab === "tx" && <Transactions data={data} month={month} setMonth={setMonth} onEdit={(tx) => setForm({ tx })} onImport={() => setImporting(true)} />}
         {tab === "budget" && <Budgets data={data} month={month} setMonth={setMonth} reload={reload} />}
         {tab === "settings" && <Settings data={data} reload={reload} email={email} />}
       </main>
@@ -97,6 +99,7 @@ function Main({ userId, email }: { userId: string; email: string }) {
         ))}
       </nav>
 
+      {importing && <ImportModal data={data} onClose={() => setImporting(false)} onSaved={reload} />}
       {form && <TxForm data={data} tx={form.tx} onClose={() => setForm(null)} onSaved={reload} />}
     </div>
   );

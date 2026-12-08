@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { Bar, BarChart, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatRp, monthKey, monthLabel, shiftMonth } from "@/lib/format";
-import { walletBalances, type Data } from "@/lib/useData";
+import { isAdjustment, walletBalances, type Data } from "@/lib/useData";
 import { Card, MonthPicker, Progress } from "./ui";
 
 const COLORS = ["#10b981", "#0ea5e9", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#14b8a6", "#f97316", "#64748b", "#84cc16"];
@@ -11,7 +11,8 @@ const short = (n: number) =>
 
 export default function Dashboard({ data, month, setMonth }: { data: Data; month: string; setMonth: (m: string) => void }) {
   const stats = useMemo(() => {
-    const inMonth = data.transactions.filter((t) => monthKey(t.date) === month);
+    const real = data.transactions.filter((t) => !isAdjustment(t));
+    const inMonth = real.filter((t) => monthKey(t.date) === month);
     const income = inMonth.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0);
     const expense = inMonth.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
 
@@ -22,7 +23,7 @@ export default function Dashboard({ data, month, setMonth }: { data: Data; month
 
     const months = Array.from({ length: 6 }, (_, i) => shiftMonth(month, i - 5));
     const bars = months.map((m) => {
-      const tx = data.transactions.filter((t) => monthKey(t.date) === m);
+      const tx = real.filter((t) => monthKey(t.date) === m);
       return {
         name: monthLabel(m, true),
         Pemasukan: tx.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0),
