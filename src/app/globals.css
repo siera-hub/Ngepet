@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer components {
+  .input {
+    @apply w-full rounded-lg border border-slate-200 bg-white px-3 py-2 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  .label {
+    @apply mb-1 block text-xs font-medium text-slate-500;
+  }
+  .btn-primary {
+    @apply rounded-lg bg-emerald-600 px-4 py-2 font-medium text-white hover:bg-emerald-700 disabled:opacity-60;
+  }
+  .btn-secondary {
+    @apply rounded-lg bg-slate-100 px-4 py-2 font-medium text-slate-700 hover:bg-slate-200;
+  }
+  .btn-danger {
+    @apply rounded-lg bg-rose-50 px-4 py-2 font-medium text-rose-600 hover:bg-rose-100 disabled:opacity-60;
+  }
+  .btn-ghost {
+    @apply rounded-lg px-2 py-1 text-slate-600 hover:bg-slate-100;
+  }
 }
