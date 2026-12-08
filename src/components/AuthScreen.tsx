@@ -30,7 +30,7 @@ export default function AuthScreen() {
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-xl">
         <div className="text-center">
           <div className="text-4xl">💰</div>
-          <h1 className="mt-2 text-xl font-bold">Keuanganku</h1>
+          <h1 className="mt-2 text-xl font-bold">Ngepet</h1>
           <p className="text-sm text-slate-500">{mode === "login" ? "Masuk ke akunmu" : "Buat akun baru"}</p>
         </div>
         <label className="block">

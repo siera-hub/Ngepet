@@ -61,7 +61,7 @@ function Main({ userId, email }: { userId: string; email: string }) {
     <div className="min-h-dvh bg-slate-50 pb-24 sm:pb-8">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
-          <span className="text-lg font-bold text-emerald-700">💰 Keuanganku</span>
+          <span className="text-lg font-bold text-emerald-700">💰 Ngepet</span>
           <nav className="ml-auto hidden gap-1 sm:flex">
             {TABS.map((t) => (
               <button key={t.id} onClick={() => setTab(t.id)} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${tab === t.id ? "bg-emerald-50 text-emerald-700" : "text-slate-600 hover:bg-slate-100"}`}>

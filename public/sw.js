@@ -1,5 +1,5 @@
 // Service worker sederhana: membuat aplikasi bisa di-install dan membuka tampilan terakhir saat offline.
-const CACHE = "keuanganku-v1";
+const CACHE = "ngepet-v1";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {

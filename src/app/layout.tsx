@@ -5,9 +5,9 @@ import "./globals.css";
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Keuanganku",
+  title: "Ngepet",
   description: "Catatan keuangan pribadi",
-  appleWebApp: { capable: true, title: "Keuanganku", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Ngepet", statusBarStyle: "default" },
   icons: { icon: "/icon-192.png", apple: "/apple-icon.png" },
 };
 

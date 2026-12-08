@@ -54,7 +54,7 @@ export default function Settings({ data, reload, email }: { data: Data; reload: 
     const blob = new Blob(["﻿" + rows.map((r) => r.map(esc).join(",")).join("\n")], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `keuangan-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `ngepet-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
   }
 

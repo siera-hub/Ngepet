@@ -1,4 +1,4 @@
-# Keuanganku
+# Ngepet
 
 Aplikasi catatan keuangan pribadi (PWA). Bisa dibuka di browser PC dan di-install ke layar utama HP. Data disimpan di Supabase sehingga sama di semua perangkat.
 
