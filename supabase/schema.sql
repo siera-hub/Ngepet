@@ -57,3 +57,6 @@ create policy "own transactions" on public.transactions for all
 drop policy if exists "own budgets" on public.budgets;
 create policy "own budgets" on public.budgets for all
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- Muat ulang cache API supaya tabel baru langsung terbaca
+notify pgrst, 'reload schema';
